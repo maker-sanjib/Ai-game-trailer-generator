@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Game Trailer Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+        }
+        .loading-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-4xl font-bold text-center mb-8 text-gray-800">AI Game Trailer Generator</h1>
+        
+        <div class="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-6">
+            <form id="trailerForm" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="title">
+                        Game Title
+                    </label>
+                    <input type="text" id="title" name="title" required
+                           class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="genre">
+                        Genre
+                    </label>
+                    <input type="text" id="genre" name="genre" required
+                           class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="features">
+                        Key Features
+                    </label>
+                    <textarea id="features" name="features" required rows="3"
+                              class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"></textarea>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="audience">
+                        Target Audience
+                    </label>
+                    <input type="text" id="audience" name="audience" required
+                           class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                </div>
+                
+                <button type="submit"
+                        class="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                    Generate Trailer
+                </button>
+            </form>
+        </div>
+        
+        <div id="result" class="max-w-2xl mx-auto mt-8 hidden">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold mb-4">Generated Trailer</h2>
+                <div id="videoContainer" class="mb-4">
+                    <video id="trailerVideo" controls class="w-full rounded"></video>
+                </div>
+                <div id="scriptContainer" class="mt-4">
+                    <h3 class="text-xl font-bold mb-2">Script</h3>
+                    <p id="scriptText" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="loading" class="loading">
+        <div class="loading-content">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-white mx-auto mb-4"></div>
+            <p class="text-xl">Generating your trailer...</p>
+            <p class="text-sm mt-2">This may take a few minutes</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('trailerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const videoContainer = document.getElementById('videoContainer');
+            const scriptText = document.getElementById('scriptText');
+            
+            loading.style.display = 'block';
+            result.classList.add('hidden');
+            
+            const formData = {
+                title: document.getElementById('title').value,
+                genre: document.getElementById('genre').value,
+                features: document.getElementById('features').value,
+                audience: document.getElementById('audience').value
+            };
+            
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const video = document.getElementById('trailerVideo');
+                    video.src = data.video_path;
+                    scriptText.textContent = data.script;
+                    result.classList.remove('hidden');
+                } else {
+                    alert('Error generating trailer: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html> 
